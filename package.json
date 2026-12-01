@@ -1,0 +1,13 @@
+{
+  "name": "mushroom-universe",
+  "version": "0.7.0",
+  "private": true,
+  "description": "Mushroom Universe browser prototype.",
+  "main": "engine.js",
+  "scripts": {
+    "test": "node test.js && node test-props.js && node test-balance.js"
+  },
+  "devDependencies": {
+    "fast-check": "^3.22.0"
+  }
+}

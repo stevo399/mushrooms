@@ -54,7 +54,8 @@ console.log('Property passed: harvest forecast matches worker eligibility');
   const L = E[f.env][2]; f.cells[0].born = g.s.time - (g.exStart(f) - 80); f.cells[1].born = g.s.time - 10;
   let items = section(g, 'Production');
   assert.match(items[0], /^Gross production: [0-9.]+ spores per minute$/);
-  assert.deepEqual(items.slice(1), ['Next Exceptional on farms without workers: in 1m 20s']);
+  assert.deepEqual(items.slice(1, 2), ['Next Exceptional on farms without workers: in 1m 20s']);
+  assert.equal(items[2].text, 'Next mushroom to die on this planet: Farm 1, A1, in 20s, from thirst', 'the third item; both dry out at once, so the first plot');
   f.cells[0].born -= 100;
   assert.equal(section(g, 'Production')[1], 'Next Exceptional on farms without workers: now');
   console.log('Production without workers assertions passed');
@@ -64,17 +65,33 @@ console.log('Property passed: harvest forecast matches worker eligibility');
 {
   let { g, p, f } = planet(1), b = p.bots[0];
   b.enabled.harvest = true; b.threshold = 3;
-  assert.deepEqual(section(g, 'Production').slice(1), ['Farms with workers have no mushrooms growing']);
+  assert.deepEqual(section(g, 'Production').slice(1), ['Next mushroom to die on this planet: none growing', 'Farms with workers have no mushrooms growing']);
   g.perform(p, f, 0, 'plant', 'r'); setLife(g, f, 0, 0.5); // Superior, reaches Exceptional at 0.65
-  let items = section(g, 'Production').slice(1);
+  let items = section(g, 'Production').slice(2);
   assert.equal(items.length, 4);
   assert.equal(items[0], 'Common: workers will not harvest any with current settings');
   assert.equal(items[1], 'Fine: workers will not harvest any with current settings');
   assert.equal(items[2], 'Superior: workers will not harvest any with current settings');
   assert.match(items[3], /^Exceptional: next worker harvest in /);
   b.threshold = 0;
-  assert.equal(section(g, 'Production')[3], 'Superior: next worker harvest now');
+  assert.equal(section(g, 'Production')[4], 'Superior: next worker harvest now');
   console.log('Production with workers assertions passed');
+}
+
+// --- Next mushroom to die: the soonest death on any farm, from old age or thirst, with a way to go there ---
+{
+  let { g, p, f } = planet();
+  g.buyFarm(); let f2 = p.farms[1];
+  g.perform(p, f, 0, 'plant', 'r'); f.cells[0].born = g.s.time - (E[f.env][2] - 30); f.cells[0].water = g.s.time + 1e6; // old age in 30 s
+  g.perform(p, f2, 5, 'plant', 'r'); f2.cells[5].water = g.s.time - E[f2.env][1] + 10;                                   // thirst in 10 s
+  assert.deepEqual(g.nextDeath(p), { farm: 1, cell: 5, dt: 10, cause: 'thirst' });
+  let item = g.overview(p).find(x => x.heading === 'Production').items.find(x => x.text);
+  assert.deepEqual(item, { text: 'Next mushroom to die on this planet: Farm 2, F1, in 10s, from thirst', farm: 1, cell: 5, label: 'Take me to Farm 2, plot F1' });
+  f2.cells[5].water = g.s.time + 1e6; // watered for good
+  assert.deepEqual(g.nextDeath(p), { farm: 0, cell: 0, dt: 30, cause: 'old age' });
+  f.cells[0] = null; f2.cells[5] = null;
+  assert.equal(g.nextDeath(p), null);
+  console.log('Next death assertions passed');
 }
 
 // --- Worker overview ---

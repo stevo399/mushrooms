@@ -2,6 +2,12 @@
 // When you publish an update: add a new version at the top, and set "version" in package.json to match.
 const CHANGELOG = [
   {
+    version: '0.10', date: 'December 1, 2026', entries: [
+      'Production on the Overview now tells you the next mushroom to die on this planet, how long it has, and whether it dies from thirst or old age.',
+      'A button next to it, such as "Take me to Farm 3, plot D1", takes you to the farm grid with focus on that mushroom.',
+    ],
+  },
+  {
     version: '0.9', date: 'December 1, 2026', entries: [
       'Mushrooms no longer lose quality before they die. Once a mushroom is Exceptional, it stays Exceptional until it dies of old age.',
       'An Exceptional mushroom now makes spores at the Exceptional rate for its whole life, so mushrooms you leave growing make more spores.',

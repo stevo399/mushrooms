@@ -162,6 +162,33 @@ console.log('All new assertions passed');
 }
 console.log('Clear dead assertions passed');
 
+// --- Harvest every mushroom of one quality on a farm ---
+{
+  const { E } = require('./engine').MU;
+  let g = new Engine(), p = g.p, f = g.f; p.spores = 1000;
+  const L = E[f.env][2], at = x => g.s.time - (120 + x * (L - 120)); // born time for a point in the quality life
+  for (let i of [0, 1, 2, 3, 4, 5]) g.perform(p, f, i, 'plant', i === 5 ? 'w' : 'r');
+  f.cells[0].born = at(0.7); f.cells[1].born = at(0.8); f.cells[5].born = at(0.75); // Exceptional, including a watering mushroom
+  f.cells[2].born = at(0.5);  // Superior
+  f.cells[3].born = at(0.2);  // Fine
+  g.kill(f, 4);               // dead, never harvested
+  assert.equal(g.harvestQuality(3), 3, 'all three Exceptional mushrooms');
+  assert.deepEqual(p.quality, [0, 0, 0, 3]);
+  assert.equal(f.cells[0], null); assert.equal(f.cells[5], null);
+  assert(f.cells[2] && f.cells[3] && f.cells[4].dead, 'other qualities and the dead one stay');
+  assert.equal(g.harvestQuality(3), false);
+  assert.equal(g.reason, 'This farm has no exceptional mushrooms.');
+  assert.equal(g.harvestQuality(1), 1);
+  g.s.paused = true;
+  assert.equal(g.harvestQuality(2), false);
+  assert.equal(g.reason, 'The game is paused. Resume it first.');
+  assert(f.cells[2], 'nothing is harvested while paused');
+  g.s.paused = false;
+  g.perform(p, f, 6, 'plant', 'r');
+  assert.equal(g.harvestQuality(0), false, 'a baby mushroom is not Common');
+}
+console.log('Harvest by quality assertions passed');
+
 // --- A worker still waters a plot whose watering neighbor will not water it in time ---
 {
   let g = new Engine(), p = g.p;

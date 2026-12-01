@@ -2,8 +2,8 @@
 const assert = require('node:assert/strict'), fc = require('fast-check');
 const { Engine, E, FSTR } = require('./engine').MU;
 
-// Quality before fertilizer existed: the real age decides it.
-const oldQuality = (f, age) => { if (age < 120) return -1; let x = (age - 120) / (E[f.env][2] - 120); return x >= .95 ? 0 : x >= .85 ? 2 : x >= .65 ? 3 : x >= .3 ? 2 : x >= .1 ? 1 : 0 };
+// Quality without fertilizer: the real age decides it. Exceptional lasts until death.
+const oldQuality = (f, age) => { if (age < 120) return -1; let x = (age - 120) / (E[f.env][2] - 120); return x >= .65 ? 3 : x >= .3 ? 2 : x >= .1 ? 1 : 0 };
 
 // One watered mushroom on C3. Fertilizer is spread at age `spread` (null: never).
 // Returns the quality at each tick, and the age when it died.

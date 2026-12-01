@@ -2,6 +2,12 @@
 // When you publish an update: add a new version at the top, and set "version" in package.json to match.
 const CHANGELOG = [
   {
+    version: '0.9', date: 'December 1, 2026', entries: [
+      'Mushrooms no longer lose quality before they die. Once a mushroom is Exceptional, it stays Exceptional until it dies of old age.',
+      'An Exceptional mushroom now makes spores at the Exceptional rate for its whole life, so mushrooms you leave growing make more spores.',
+    ],
+  },
+  {
     version: '0.8', date: 'December 1, 2026', entries: [
       'New Overview screen. Press O, or use the Overview button. It has headings for Needs attention, Planet inventory, Production, Worker overview, Farms and Prices, and it updates while you read it.',
       'Production on the Overview tells you when workers will next harvest each quality, and which qualities they will not harvest with their current settings.',

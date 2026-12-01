@@ -1,4 +1,4 @@
-const assert=require('node:assert/strict'),{MU:{Engine,migrate,LAYOUT}}=require('./engine');let e=new Engine(),p=e.p,f=e.f;p.spores=50000;assert(e.perform(p,f,0,'plant','w'));assert.equal(e.price(f),8);assert(e.buyFarm());assert.equal(e.price(),5);assert.equal(e.price(f),8);assert(e.perform(p,e.f,0,'plant','w'));assert.equal(e.price(),8);assert(e.upgrade());assert.equal(e.f.env,1);assert(e.buyBot());let b=p.bots[0];b.xp.water=100;p.dead=1000;assert(e.create('Second'));assert(e.buyShip('worker'));assert(e.transfer(1,2,0,[b.id]));assert.equal(p.bots.length,0);for(let i=0;i<360;i++)e.tick();assert.equal(e.byId(2).bots[0].xp.water,100);assert(e.buyShip('cargo'));assert(e.dispatch({ship:2,source:1,dest:2,resource:0,qty:100,reserve:0,mode:'once'}));for(let i=0;i<240;i++)e.tick();assert.equal(e.byId(2).spores,110);assert.equal(migrate(JSON.parse(JSON.stringify(e.s))).version,10);let x=new Engine();x.perform(x.p,x.f,0,'plant','r');let c=x.f.cells[0];x.s.time=450;assert.equal(x.interval(x.f,c),6);x.s.time=550;assert.equal(x.interval(x.f,c),12);console.log('All engine assertions passed');
+const assert=require('node:assert/strict'),{MU:{Engine,migrate,LAYOUT}}=require('./engine');let e=new Engine(),p=e.p,f=e.f;p.spores=50000;assert(e.perform(p,f,0,'plant','w'));assert.equal(e.price(f),8);assert(e.buyFarm());assert.equal(e.price(),5);assert.equal(e.price(f),8);assert(e.perform(p,e.f,0,'plant','w'));assert.equal(e.price(),8);assert(e.upgrade());assert.equal(e.f.env,1);assert(e.buyBot());let b=p.bots[0];b.xp.water=100;p.dead=1000;assert(e.create('Second'));assert(e.buyShip('worker'));assert(e.transfer(1,2,0,[b.id]));assert.equal(p.bots.length,0);for(let i=0;i<360;i++)e.tick();assert.equal(e.byId(2).bots[0].xp.water,100);assert(e.buyShip('cargo'));assert(e.dispatch({ship:2,source:1,dest:2,resource:0,qty:100,reserve:0,mode:'once'}));for(let i=0;i<240;i++)e.tick();assert.equal(e.byId(2).spores,110);assert.equal(migrate(JSON.parse(JSON.stringify(e.s))).version,10);let x=new Engine();x.perform(x.p,x.f,0,'plant','r');let c=x.f.cells[0];x.s.time=450;assert.equal(x.interval(x.f,c),6);x.s.time=550;assert.equal(x.interval(x.f,c),6);console.log('All engine assertions passed');
 
 // --- Next farm price ---
 {
@@ -497,8 +497,8 @@ console.log('Fertilizer spreading assertions passed');
   while (g.s.time < 600.5) { c.water = g.s.time; at[g.s.time] = c.dead ? 'dead' : g.quality(f, c); if (g.s.time === 50) { assert(!g.perform(p, f, C3, 'harvest')); at.msg = g.reason } g.tick() }
   assert.equal(at[95.75], -1); assert.equal(at[96], 0, 'harvestable at 96 s');
   assert.equal(at[345.25], 2); assert.equal(at[345.75], 3, 'Exceptional at 345.75 s');
-  assert.equal(at[527.75], 3); assert.equal(at[528.25], 2, 'Exceptional ends at the normal time');
-  assert.equal(at[599.75], 0); assert.equal(at[600], 'dead', 'dies at the normal age');
+  assert.equal(at[528.25], 3); assert.equal(at[599.75], 3, 'Exceptional lasts until death');
+  assert.equal(at[600], 'dead', 'dies at the normal age');
   assert.equal(at.msg, 'C3 is a baby mushroom. You can harvest it in 46 seconds.');
 }
 console.log('Fertilizer clock assertions passed');

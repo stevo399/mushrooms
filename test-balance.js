@@ -257,7 +257,16 @@ console.log('Property passed: mixed deadlines are watered earliest first');
   console.log('Worker price assertions passed');
 }
 
-// --- Past-peak harvest: a mushroom that drops out of Exceptional gets harvested before it dies ---
+// --- No decline: once Exceptional, a mushroom stays Exceptional until it dies of old age ---
+fc.assert(fc.property(fc.integer({ min: 0, max: 3 }), fc.double({ min: 0.65, max: 0.9999, noNaN: true }), (env, x) => {
+  let g = new Engine(), f = g.f; f.env = env; g.p.spores = 100;
+  g.perform(g.p, f, 0, 'plant', 'r');
+  const L = E[env][2]; f.cells[0].born = g.s.time - (120 + x * (L - 120));
+  return g.quality(f, f.cells[0]) === 3;
+}));
+console.log('Property passed: Exceptional lasts until death');
+
+// --- Late-life harvest: a mushroom in the last 15% of its life gets harvested before it dies, whatever the setting ---
 {
   // Put one regular mushroom at fraction x of its quality life (after the 2-minute baby stage).
   function aged(x, threshold) {
@@ -278,7 +287,7 @@ console.log('Property passed: mixed deadlines are watered earliest first');
     let { g, p, f, b } = aged(x, 3);
     return g.eligible(p, f, b, 0, 'harvest', new Set()) === false;
   }));
-  // Whole-game check: a worker set to Exceptional harvests a degraded Superior mushroom.
+  // Whole-game check: a worker set to Exceptional or late Exceptional harvests a mushroom near the end of its life.
   for (const thr of [3, 4]) {
     let { g, f } = aged(0.9, thr), done = false;
     for (let k = 0; k < 4 * 120 && !done; k++) {
@@ -286,7 +295,7 @@ console.log('Property passed: mixed deadlines are watered earliest first');
       let c = f.cells[0];
       if (!c) done = 'harvested'; else if (c.dead) done = 'died'; else c.water = g.s.time;
     }
-    assert.equal(done, 'harvested', 'threshold ' + thr + ': degraded mushroom must be harvested');
+    assert.equal(done, 'harvested', 'threshold ' + thr + ': a mushroom near death must be harvested');
   }
   console.log('Past-peak harvest assertions passed');
 }

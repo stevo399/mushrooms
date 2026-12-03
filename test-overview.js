@@ -1,6 +1,6 @@
 // Tests for the Overview screen and the harvest forecast. Run with: node test-overview.js
 const assert = require('node:assert/strict'), fc = require('fast-check');
-const { Engine, E, Q } = require('./engine').MU;
+const { Engine, E, Q, T } = require('./engine').MU;
 
 // A planet with `bots` workers on farm 1 and nothing growing.
 function planet(bots = 0) {
@@ -92,6 +92,24 @@ console.log('Property passed: harvest forecast matches worker eligibility');
   f.cells[0] = null; f2.cells[5] = null;
   assert.equal(g.nextDeath(p), null);
   console.log('Next death assertions passed');
+}
+
+// --- Next mushroom to die: skip deaths that a worker on that farm prevents ---
+{
+  let { g, p, f } = planet(1), b = p.bots[0];
+  g.buyFarm(); let f2 = p.farms[1];
+  T.forEach(t => b.enabled[t] = false); b.enabled.water = true; b.fuel = 1e6; // worker on farm 1 waters only
+  g.perform(p, f, 0, 'plant', 'r'); f.cells[0].water = g.s.time - E[f.env][1] + 5;     // thirst in 5 s, but the worker waters it
+  g.perform(p, f2, 3, 'plant', 'r'); f2.cells[3].water = g.s.time - E[f2.env][1] + 15; // thirst in 15 s, no worker
+  assert.deepEqual(g.nextDeath(p), { farm: 1, cell: 3, dt: 15, cause: 'thirst' });
+  f2.cells[3] = null;
+  f.cells[0].born = g.s.time - (E[f.env][2] - 40);                                      // old age in 40 s, no harvester
+  assert.deepEqual(g.nextDeath(p), { farm: 0, cell: 0, dt: 40, cause: 'old age' });
+  b.enabled.harvest = true;                                                             // the worker harvests it first
+  assert.equal(g.nextDeath(p), null);
+  b.enabled.water = false; b.enabled.harvest = false;                                   // worker turned off: it is at risk again
+  assert.equal(g.nextDeath(p).cell, 0);
+  console.log('Next death with workers assertions passed');
 }
 
 // --- Worker overview ---

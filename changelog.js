@@ -2,6 +2,11 @@
 // When you publish an update: add a new version at the top, and set "version" in package.json to match.
 const CHANGELOG = [
   {
+    version: '0.11', date: 'December 2, 2026', entries: [
+      'The next mushroom to die on the Overview now skips deaths that your workers prevent. On a farm with a worker that waters, mushrooms there are not listed for thirst. On a farm with a worker that harvests, they are not listed for old age.',
+    ],
+  },
+  {
     version: '0.10', date: 'December 1, 2026', entries: [
       'Production on the Overview now tells you the next mushroom to die on this planet, how long it has, and whether it dies from thirst or old age.',
       'A button next to it, such as "Take me to Farm 3, plot D1", takes you to the farm grid with focus on that mushroom.',
